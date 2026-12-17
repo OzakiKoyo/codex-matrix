@@ -7,6 +7,7 @@
 
     const host = document.createElement('div');
     host.id = id;
+    host.dataset.rainVersion = '1.1.1';
     host.setAttribute('aria-hidden', 'true');
     host.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden';
     const shadow = host.attachShadow({ mode: 'closed' });
@@ -54,6 +55,7 @@
     host.dataset.phase = introActive ? 'opening' : 'background';
     let paused = false;
     let timer = 0;
+    let painted = false;
     let last = 0;
     let introTimer = 0;
 
@@ -115,6 +117,8 @@
         hintLine.textContent=preference.matches?'Reduced motion · 系统已减少动态效果':'Ctrl + Alt + M   ·   Esc';
         if(save)try{localStorage.setItem(key,JSON.stringify(settings))}catch{hintLine.textContent='Session only · 仅本次生效'}
         if(resize)size();
+        if(settings.opacity===0)stopDrawing();
+        else if(width && height)wake();
     }
     function readOptions(data){
         let options;
@@ -126,7 +130,12 @@
         refresh(false,false);
     }
     try{readOptions(localStorage.getItem(key))}catch{readOptions(null)}
-    window.addEventListener('storage',e=>{if(e.key===key){readOptions(e.newValue);size()}});
+    window.addEventListener('storage',e=>{
+        if(e.key!==key)return;
+        const density=settings.density;
+        readOptions(e.newValue);
+        if(density!==settings.density)size();
+    });
     window.addEventListener('keydown',e=>{
         if(e.code==='KeyM'&&e.ctrlKey&&e.altKey&&!e.shiftKey&&!e.repeat){
             e.preventDefault();e.stopImmediatePropagation();
@@ -154,6 +163,7 @@
         const ratio = Math.min(devicePixelRatio || 1, 1.5);
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
+        painted = false;
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
         ctx.font = '15px "Fusion Pixel 12px Mono zh-Hant", Consolas, monospace';
         const gap = (width >= 900 ? 23 : 27) * 100 / settings.density;
@@ -166,12 +176,28 @@
         wake();
     }
 
+    function canDraw() {
+        return settings.opacity > 0 && !paused && !preference.matches &&
+            !document.hidden && host.isConnected;
+    }
+
+    function stopDrawing() {
+        clearTimeout(timer);
+        timer = 0;
+        last = 0;
+        if (painted) {
+            ctx.clearRect(0, 0, width, height);
+            painted = false;
+        }
+    }
+
     function draw(now) {
         timer = 0;
-        if (document.hidden || paused || preference.matches || !host.isConnected) return;
+        if (!canDraw()) return;
         const step = last ? Math.min((now - last) / 1000, .1) : .05;
         last = now;
         ctx.clearRect(0, 0, width, height);
+        painted = true;
         for (const column of columns) {
             column.y += step * column.speed * settings.speed / 100;
             if (column.y - column.tail.length * 17 > height) column.y = -20 - Math.random() * 300;
@@ -191,18 +217,13 @@
     }
 
     function wake() {
-        if (timer || document.hidden || paused || preference.matches || !host.isConnected) return;
+        if (timer || !canDraw()) return;
         timer = setTimeout(() => draw(performance.now()), 50);
     }
 
     function updateMotion() {
-        clearTimeout(timer);
-        timer = 0;
-        last = 0;
-        if (paused || preference.matches) {
-            finishIntro();
-            ctx.clearRect(0, 0, width, height);
-        }
+        stopDrawing();
+        if (paused || preference.matches) finishIntro();
         wake();
     }
 

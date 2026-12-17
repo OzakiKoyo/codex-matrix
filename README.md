@@ -13,6 +13,8 @@ Both previews use a demo page. Actual brightness and font rendering depend on th
 
 ## Live controls
 
+At **0% opacity**, the rain clears once and its drawing timer stops. Increasing opacity or resetting the controls resumes it unless the window is hidden, paused or using reduced motion. Other windows sharing these settings follow the change. This does not pause Codex tasks.
+
 Press **Ctrl + Alt + M** to adjust density, speed and opacity. **Esc** closes the panel. Reset restores 100%, 100% and 26%. Pause applies to this window. Sliders sync between windows sharing the same local storage and persist there. Reduced motion takes priority.
 
 ## Install in one click
@@ -52,6 +54,8 @@ The bundled **[Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font)*
 ---
 
 ## 简体中文
+
+**不透明度调至 0%** 时，字符雨会清空画布并停止绘制计时。调高或重置即可恢复，隐藏、暂停或启用减少动态效果的窗口仍保持停止。共享设置的窗口同步生效，不影响 Codex 任务。
 
 按 **Ctrl + Alt + M** 打开实时面板，调整密度、速度和透明度。按 **Esc** 关闭。重置会恢复到 100%、100%、26%。滑块设置保存在本机，在共享同一存储的窗口间同步。暂停只影响当前窗口。系统的减少动态效果设置优先。
 

@@ -57,6 +57,88 @@
     let last = 0;
     let introTimer = 0;
 
+    // Persist only three numbers. Same-origin Codex panes share updates.
+    const key = 'codex-matrix.rain.v1';
+    const defs = [
+        ['density','Density  密度',25,200], ['speed','Speed  速度',10,300], ['opacity','Opacity  透明度',0,100]
+    ];
+    const defaults = { density:100, speed:100, opacity:26 };
+    let settings = {...defaults};
+    let previousFocus;
+    const controls = document.createElement('div');
+    controls.style.cssText='position:fixed;right:16px;top:58px;z-index:2147483001;width:min(305px,92vw);pointer-events:auto';
+    controls.id = 'local-codex-matrix-controls';
+    controls.hidden = true;
+    const ui=controls.attachShadow({mode:'open'});
+    const sheet=new CSSStyleSheet();
+    sheet.replaceSync(`
+      section{background:#091811;color:#dafbe4;color-scheme:dark;border:1px solid #357459;border-radius:15px;
+        padding:18px;box-shadow:0 10px 40px #0007;font:14px/1.4 "Segoe UI",sans-serif}
+      header,label,footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+      header{font-size:17px;font-weight:600;margin-bottom:15px}
+      output{color:#81e6aa;font:14px Consolas,monospace}
+      input{width:100%;margin:6px 0 15px;accent-color:#5fe79c}
+      button{cursor:pointer;border:1px solid #366b4d;color:inherit;background:#173624;border-radius:7px;padding:6px 10px}
+      button:hover{background:#25583a} small{display:block;color:#a0c9b0;margin-top:12px}
+    `);
+    ui.adoptedStyleSheets=[sheet];
+    function el(tag,parent,text){
+        const node=document.createElement(tag);
+        if(text)node.textContent=text;
+        parent.append(node);
+        return node;
+    }
+    const card=el('section',ui);
+    card.setAttribute('role','dialog');card.setAttribute('aria-label','Matrix rain');
+    const header=el('header',card,'Matrix · 字符雨');
+    function close(){
+        controls.hidden=true;
+        if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
+    }
+    el('button',header,'Close  关闭').onclick=close;
+    const sliders=defs.map(([name,title,min,max])=>{
+        const label=el('label',card,title), out=el('output',label);
+        const field=el('input',card);
+        field.type='range';field.id=name;label.htmlFor=name;field.min=min;field.max=max;
+        field.oninput=()=>{settings[name]=Number(field.value);refresh(true,name==='density')};
+        return {field,out,name};
+    });
+    const footer=el('footer',card);
+    el('button',footer,'Reset  重置').onclick=()=>{settings={...defaults};refresh(true,true)};
+    const pauseButton=el('button',footer);
+    pauseButton.onclick=()=>{paused=!paused;updateMotion();refresh(false,false)};
+    const hintLine=el('small',card);
+    document.body.append(controls);
+    function refresh(save,resize){
+        sliders.forEach(({field,name,out})=>{field.value=settings[name];out.value=settings[name]+'%'});
+        pauseButton.textContent=paused?'Resume  继续':'Pause  暂停';
+        hintLine.textContent=preference.matches?'Reduced motion · 系统已减少动态效果':'Ctrl + Alt + M   ·   Esc';
+        if(save)try{localStorage.setItem(key,JSON.stringify(settings))}catch{hintLine.textContent='Session only · 仅本次生效'}
+        if(resize)size();
+    }
+    function readOptions(data){
+        let options;
+        try{options=JSON.parse(data)}catch{}
+        for(const [name,,lo,hi] of defs){
+            const n=options?.[name];
+            settings[name]=Number.isFinite(n)?Math.max(lo,Math.min(hi,n)):defaults[name];
+        }
+        refresh(false,false);
+    }
+    try{readOptions(localStorage.getItem(key))}catch{readOptions(null)}
+    window.addEventListener('storage',e=>{if(e.key===key){readOptions(e.newValue);size()}});
+    window.addEventListener('keydown',e=>{
+        if(e.code==='KeyM'&&e.ctrlKey&&e.altKey&&!e.shiftKey&&!e.repeat){
+            e.preventDefault();e.stopImmediatePropagation();
+            if(!controls.hidden){close();return}
+            previousFocus=document.activeElement;
+            finishIntro();refresh(false,false);controls.hidden=false;sliders[0].field.focus();
+        }else if(e.key==='Escape'&&!controls.hidden){
+            e.preventDefault();e.stopImmediatePropagation();close();
+        }
+    },true);
+    controls.addEventListener('keydown',e=>e.stopPropagation());
+
     function finishIntro() {
         if (!introActive) return;
         introActive = false;
@@ -74,7 +156,7 @@
         canvas.height = Math.round(height * ratio);
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
         ctx.font = '15px "Fusion Pixel 12px Mono zh-Hant", Consolas, monospace';
-        const gap = width >= 900 ? 23 : 27;
+        const gap = (width >= 900 ? 23 : 27) * 100 / settings.density;
         columns = Array.from({ length: Math.ceil(width / gap) }, (_, index) => ({
             x: index * gap + 6,
             y: Math.random() * (height + 250) - 150,
@@ -91,11 +173,11 @@
         last = now;
         ctx.clearRect(0, 0, width, height);
         for (const column of columns) {
-            column.y += step * column.speed;
+            column.y += step * column.speed * settings.speed / 100;
             if (column.y - column.tail.length * 17 > height) column.y = -20 - Math.random() * 300;
             if (Math.random() < .22) column.tail[Math.floor(Math.random() * column.tail.length)] = randomGlyph();
             const center = Math.abs(column.x / Math.max(1, width) - .51);
-            const strength = introActive ? .71 : (.06 + Math.min(.20, center * .4));
+            const strength = introActive ? .71 : (.06 + Math.min(.20, center * .4)) * settings.opacity / 26;
             for (let i = 0; i < column.tail.length; i++) {
                 const y = column.y - i * 17;
                 if (y < -17 || y > height + 17) continue;
@@ -131,7 +213,7 @@
         if (event.key === 'Escape' && introActive) finishIntro();
         if (event.code === 'KeyM' && event.ctrlKey && event.altKey && event.shiftKey && !event.repeat) {
             paused = !paused;
-            updateMotion();
+            updateMotion();refresh(false,false);
         }
     });
     if (introActive) introTimer = setTimeout(finishIntro, 1100);
@@ -139,4 +221,3 @@
     size();
     return true;
 })()
-

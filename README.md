@@ -11,6 +11,10 @@ This unofficial theme includes **Restore.cmd** to restore your saved appearance 
 
 Both previews use a demo page. Actual brightness and font rendering depend on the display and app version.
 
+## Live controls
+
+Press **Ctrl + Alt + M** to adjust density, speed and opacity. **Esc** closes the panel. Reset restores 100%, 100% and 26%. Pause applies to this window. Sliders sync between windows sharing the same local storage and persist there. Reduced motion takes priority.
+
 ## Install in one click
 
 1. On Windows 11 x64, install the Microsoft Store build of Codex and start it once. Save work and quit it from the system tray.
@@ -48,6 +52,8 @@ The bundled **[Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font)*
 ---
 
 ## 简体中文
+
+按 **Ctrl + Alt + M** 打开实时面板，调整密度、速度和透明度。按 **Esc** 关闭。重置会恢复到 100%、100%、26%。滑块设置保存在本机，在共享同一存储的窗口间同步。暂停只影响当前窗口。系统的减少动态效果设置优先。
 
 让字符雨落在 Windows 11 版 Codex 的对话窗口里，搭配深绿配色和融合像素字体。动画不会挡住点击或输入。可以只开字符雨，也可以加一段按 Esc 即可跳过的开场动画。
 

@@ -1,6 +1,8 @@
 # Codex Matrix
 
-A dark green theme, Fusion Pixel type and animated digital rain for the Windows Codex desktop app. The rain sits over the existing interface and lets clicks pass through. This is an unofficial customization.
+Turn your Windows 11 Codex window into a Matrix-style terminal with falling characters, a dark green palette and Fusion Pixel lettering. Click and type through the rain as usual. Choose rain alone or add a short intro you can skip with Esc.
+
+This unofficial theme includes **Restore.cmd** to restore your saved appearance settings.
 
 **[简体中文](#简体中文)** · **[AI installation guide / AI 安装指南](AI-INSTALL.md)**
 
@@ -47,7 +49,9 @@ The bundled **[Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font)*
 
 ## 简体中文
 
-为 Windows 版 Codex 桌面应用添加深绿配色、融合像素字体和动态字符雨。动画层允许鼠标点击穿透。此项目为非官方外观定制。上方两张图来自演示页面，实际亮度和字体效果取决于屏幕与应用版本。
+让字符雨落在 Windows 11 版 Codex 的对话窗口里，搭配深绿配色和融合像素字体。动画不会挡住点击或输入。可以只开字符雨，也可以加一段按 Esc 即可跳过的开场动画。
+
+这是非官方主题，附带 **Restore.cmd**，可恢复安装前保存的外观设置。上方两张图来自演示页面，实际亮度和字体效果取决于屏幕与应用版本。
 
 ### 一键安装
 
